@@ -24,3 +24,12 @@ Notes: `lounge.jpg` cropped from 4:3 to 3:2; `milkyway.jpg` cropped to 16:10 (bo
 | File | Asset | Source | License |
 |---|---|---|---|
 | `../../hdri/dusk_1k.hdr` | Qwantani Dusk 2 (Pure Sky), 1k — Greg Zaal (photography), Jarod Guest (processing) | https://polyhaven.com/a/qwantani_dusk_2_puresky | CC0 |
+
+# Globe textures (Destinations)
+
+Both maps are NASA imagery, public domain (NASA media is not copyrighted; credit appreciated). Downloaded as 2048×1024 equirectangular JPGs via NASA's image service.
+
+| File | Image | Source | License |
+|---|---|---|---|
+| `../../textures/earth-day.jpg` | Blue Marble: Next Generation, topography & bathymetry, January 2004 — NASA Earth Observatory (Reto Stöckli, NASA GSFC) | https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/ (`world.topo.bathy.200401.3x5400x2700.jpg`) | Public domain (NASA) |
+| `../../textures/earth-night.jpg` | Earth at Night / Black Marble 2016 (3 km global composite) — NASA Earth Observatory (Joshua Stevens, Miguel Román, NASA GSFC; Suomi NPP VIIRS) | https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/ (`BlackMarble_2016_3km.jpg`) | Public domain (NASA) |

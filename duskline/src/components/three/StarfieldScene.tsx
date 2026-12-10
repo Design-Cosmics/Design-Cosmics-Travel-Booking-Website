@@ -41,9 +41,9 @@ type MoodSpec = {
 
 const MOODS: Record<Mood, MoodSpec> = {
   golden: {
-    lamp: "#ffb46e", lampI: 5.5, back: "#ff9554", backI: 9, hemi: 0.55, hemiSky: "#c98a6a",
-    tint: "#ffb070", starVis: 0.5, horizon: "#d9774f", horizonI: 1.0, dust: "#ffc890", dustI: 1.0,
-    env: 0.9, exposure: 1.15, flicker: 0.04,
+    lamp: "#ffb46e", lampI: 4.2, back: "#ff9554", backI: 5, hemi: 0.3, hemiSky: "#a0705a",
+    tint: "#ffb070", starVis: 0.78, horizon: "#d9774f", horizonI: 0.9, dust: "#ffc890", dustI: 0.9,
+    env: 0.6, exposure: 1.05, flicker: 0.04,
   },
   candle: {
     lamp: "#ff8a3a", lampI: 4.2, back: "#ff6f2a", backI: 4, hemi: 0.16, hemiSky: "#6a3a3a",
@@ -321,7 +321,7 @@ function Dome({ glassRef, lite }: { glassRef: RefObject<THREE.Mesh | null>; lite
             // Soft streaks — the faint wipe marks of polished glass.
             float streak = 0.5 + 0.5*sin(vP.x*1.3 + vP.y*2.1 + sin(vP.z*0.7)*2.0);
             streak = pow(streak, 12.0);
-            vec3 col = uTint * (0.015 + fres*0.22 + low*0.06 + streak*0.02) + uTint * spec * 0.6;
+            vec3 col = uTint * (0.006 + fres*0.09 + low*0.035 + streak*0.015) + uTint * spec * 0.5;
             gl_FragColor = vec4(col * uI, 1.0);
           }
         `,

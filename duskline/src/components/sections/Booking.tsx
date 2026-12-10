@@ -4,6 +4,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { HoloTilt } from "@/components/ui/HoloTilt";
+import { ChooseYourView } from "@/components/view/ChooseYourView";
 import { useMemo, useRef, useState } from "react";
 import { BoardingPass } from "@/components/booking/BoardingPass";
 import { ConfirmationFilm } from "@/components/booking/ConfirmationFilm";
@@ -113,6 +114,8 @@ export function Booking() {
               <BoardingPass flight={state.flight} cabin={fare.cabin} seats={state.selectedSeats} passenger={passenger} price={fare.outbound} />
             </HoloTilt>
           </div>
+          {/* What the guest will see from the chosen seat (simulated preview). */}
+          <ChooseYourView compact className="mt-8 max-w-[560px]" />
           <div data-board-reveal className="mt-6 flex flex-wrap gap-3">
             {hasSeats ? (
               <>

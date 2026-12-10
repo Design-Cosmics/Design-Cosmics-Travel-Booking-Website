@@ -173,7 +173,7 @@ const markerFrag = /* glsl */ `
     float ph = fract(uTime * 0.45 + uSeed);
     float rr = 0.15 + ph * 0.8;
     float ring = smoothstep(0.05, 0.0, abs(r - rr)) * (1.0 - ph) * (0.55 + 0.45 * uHot);
-    float vis = smoothstep(0.02, 0.22, uFacing);
+    float vis = smoothstep(0.2, 0.34, uFacing);
     float a = (core + glow + ring) * vis;
     gl_FragColor = vec4(uColor * a, a);
     #include <colorspace_fragment>
@@ -336,7 +336,7 @@ function Marker({
     u.uColor.value.lerp(color, Math.min(1, dt * 5));
     const s = 1 + u.uHot.value * 0.45;
     m.scale.setScalar(s);
-    if (label.current) label.current.style.opacity = String(Math.max(0, Math.min(1, (f - 0.15) * 5)));
+    if (label.current) label.current.style.opacity = String(Math.max(0, Math.min(1, (f - 0.3) * 6)));
   });
 
   const showLabel = hovered || kind === "selected";
@@ -346,13 +346,13 @@ function Marker({
       <mesh
         ref={mesh}
         onPointerOver={(e: ThreeEvent<PointerEvent>) => {
-          if (facing.current < 0.2) return;
+          if (facing.current < 0.3) return;
           e.stopPropagation();
           onHover(airport.code);
         }}
         onPointerOut={() => onHover(null)}
         onClick={(e: ThreeEvent<MouseEvent>) => {
-          if (facing.current < 0.2 || kind === "origin") return;
+          if (facing.current < 0.3 || kind === "origin") return;
           e.stopPropagation();
           onSelect(airport.code);
         }}
@@ -368,8 +368,10 @@ function Marker({
           blending={THREE.AdditiveBlending}
         />
       </mesh>
-      {showLabel && (
-        <Html center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+      {/* Always mounted: drei's Html creates its own root, and mounting/unmounting
+          it on hover races React's render. Visibility is toggled instead. */}
+      {(
+        <Html center zIndexRange={[20, 0]} style={{ pointerEvents: "none", opacity: showLabel ? 1 : 0, transition: "opacity 0.2s" }}>
           <div
             ref={label}
             className="translate-y-[-22px] whitespace-nowrap rounded-full border border-ivory/15 bg-ink/70 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.22em] text-ivory backdrop-blur-md transition-opacity"
@@ -475,8 +477,7 @@ function Comet({ curve, reduced }: { curve: THREE.CatmullRomCurve3; reduced: boo
 /* Camera choreography                                                */
 /* ------------------------------------------------------------------ */
 
-const DIST_IDLE = 4.4;
-const DIST_FOCUS = 3.55;
+const DIST = { idle: 3.75, focus: 3.25, idleMobile: 4.35, focusMobile: 3.7 };
 const tmpDir = new THREE.Vector3();
 const tmpPerp = new THREE.Vector3();
 
@@ -493,9 +494,11 @@ function Rig({
   reduced: boolean;
   touch: boolean;
 }) {
+  const idle = touch ? DIST.idleMobile : DIST.idle;
+  const focus = touch ? DIST.focusMobile : DIST.focus;
   const controls = useRef<Controls>(null);
   const focusDir = useRef<THREE.Vector3 | null>(null);
-  const focusDist = useRef(DIST_IDLE);
+  const focusDist = useRef(idle);
   const animating = useRef(false);
 
   useEffect(() => {
@@ -503,13 +506,13 @@ function Rig({
       // aim a touch north of the city so the arc and label sit in frame
       const a = getAirport(selected);
       focusDir.current = latLonToVec3(a.lat + 4, a.lon).normalize();
-      focusDist.current = DIST_FOCUS;
+      focusDist.current = focus;
     } else {
       focusDir.current = null;
-      focusDist.current = DIST_IDLE;
+      focusDist.current = idle;
     }
     animating.current = true;
-  }, [selected]);
+  }, [selected, idle, focus]);
 
   // On a new origin, swing back toward it so the fan of arcs reads.
   useEffect(() => {
@@ -555,7 +558,7 @@ function Rig({
       enableDamping
       dampingFactor={0.06}
       rotateSpeed={0.45}
-      minDistance={3.2}
+      minDistance={2.9}
       maxDistance={6}
       minPolarAngle={0.35}
       maxPolarAngle={Math.PI - 0.35}
@@ -626,7 +629,7 @@ function World({ origin, selected, onSelect, reduced = false, mobile = false }: 
 }
 
 export default function GlobeScene({ active, ...rest }: GlobeSceneProps) {
-  const start = useMemo(() => latLonToVec3(26, 60, DIST_IDLE).toArray(), []);
+  const start = useMemo(() => latLonToVec3(26, 60, rest.mobile ? DIST.idleMobile : DIST.idle).toArray(), [rest.mobile]);
   return (
     <Canvas
       frameloop={active ? "always" : "never"}

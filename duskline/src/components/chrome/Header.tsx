@@ -35,8 +35,10 @@ export function Header() {
   }, []);
 
   const links: { label: string; action: () => void }[] = [
+    { label: "The Journey", action: () => scrollToId("the-journey") },
     { label: "Cabins", action: () => scrollToId("cabins") },
     { label: "The Observatory", action: () => scrollToId("observatory") },
+    { label: "Destinations", action: () => scrollToId("destinations") },
     { label: "Evening routes", action: () => setRoutes(true) },
     { label: "Manage booking", action: () => setManage(true) },
   ];
