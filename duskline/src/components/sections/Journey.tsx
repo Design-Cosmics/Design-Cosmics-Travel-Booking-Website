@@ -64,7 +64,7 @@ export function Journey() {
           },
         },
       });
-      tl.to("[data-hero]", { opacity: 0, y: -70, filter: "blur(8px)", duration: 0.12, ease: "power1.in" }, 0.03)
+      tl.to("[data-hero]", { opacity: 0, y: -70, duration: 0.12, ease: "power1.in" }, 0.03)
         .fromTo("[data-cap1]", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.06, ease: "power2.out" }, 0.19)
         .to("[data-cap1]", { opacity: 0, y: -30, duration: 0.06 }, 0.33)
         .fromTo("[data-cap2]", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.06, ease: "power2.out" }, 0.42)

@@ -1,8 +1,9 @@
 "use client";
 
 import * as THREE from "three";
+import { gpuTier, useAdaptiveDpr } from "@/lib/quality";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { useRef, useState } from "react";
 import { Airliner } from "./Airliner";
 import { CloudSea, PlaneShadow, SkyDome } from "./Atmosphere";
@@ -162,11 +163,12 @@ function IntroFlyby({ children }: { children: React.ReactNode }) {
 }
 
 export default function FlightScene({ active }: { active: boolean }) {
-  const [dpr, setDpr] = useState(1.75);
+  const { dpr, monitor } = useAdaptiveDpr(true);
+  const [lowGpu] = useState(() => gpuTier() === "low");
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
-      dpr={[1, dpr]}
+      dpr={dpr}
       camera={{ fov: FOV, near: 0.1, far: 1200, position: [4, 2, 18] }}
       shadows="soft"
       gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
@@ -176,7 +178,7 @@ export default function FlightScene({ active }: { active: boolean }) {
       }}
     >
       {/* Adaptive quality: drop resolution on slow GPUs, restore when headroom returns. */}
-      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.75)} flipflops={3} onFallback={() => setDpr(1)} />
+      {monitor}
       <SkyDome />
       <CloudSea />
       <PlaneShadow />
@@ -187,7 +189,7 @@ export default function FlightScene({ active }: { active: boolean }) {
         position={[-15, 11, -8]}
         color="#ffb184"
         intensity={2.4}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={lowGpu ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-camera-left={-9}

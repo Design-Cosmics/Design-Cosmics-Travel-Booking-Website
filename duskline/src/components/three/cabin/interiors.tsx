@@ -223,12 +223,15 @@ export function Interior({
   def,
   mats,
   mobile,
+  lite = false,
   doorClosed,
 }: {
   id: CabinId;
   def: CabinDef;
   mats: CabinMaterials;
   mobile: boolean;
+  /** Integrated GPU: keep the two bin downwashes and the port glow only. */
+  lite?: boolean;
   doorClosed: boolean;
 }) {
   return (
@@ -238,13 +241,26 @@ export function Interior({
       {id === "premium" && <Premium def={def} mats={mats} />}
       {id === "first" && <First def={def} mats={mats} doorClosed={doorClosed} />}
       {id === "observatory" && <Observatory mats={mats} />}
-      {id !== "observatory" ? <CabinLights def={def} mobile={mobile} /> : null}
+      {id !== "observatory" ? <CabinLights def={def} mobile={mobile} lite={lite} /> : null}
     </group>
   );
 }
 
-function CabinLights({ def, mobile }: { def: CabinDef; mobile: boolean }) {
+function CabinLights({ def, mobile, lite }: { def: CabinDef; mobile: boolean; lite: boolean }) {
   const { zBack, zFront, bins, ceilingY = 2.5, R } = def.spec;
+  if (lite) {
+    // Integrated GPUs: area lights cost an LTC evaluation per pixel each.
+    // Directional stand-ins give the same warm downwash and window glow;
+    // the emissive LED coves and path lights still carry the detail.
+    return (
+      <group>
+        <directionalLight position={[0.6, 5, 0.4]} color="#ffb36a" intensity={1.7} />
+        <directionalLight position={[0, -2, 0.2]} color="#ffc48a" intensity={0.35} />
+        <directionalLight position={[-5, 1.3, 0.3]} color="#ff8f5e" intensity={0.9} />
+        <directionalLight position={[5, 1.3, -0.3]} color="#8e78c0" intensity={0.45} />
+      </group>
+    );
+  }
   const L = zBack - zFront;
   const zc = (zBack + zFront) / 2;
   const by = (bins?.y0 ?? 1.8) - 0.02;

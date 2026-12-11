@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { dprRange } from "@/lib/quality";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer, Trail } from "@react-three/drei";
 import { Airliner, wingtipOf, type AircraftVariant } from "./Airliner";
@@ -220,6 +221,9 @@ function Flyby({ flight, onDone }: { flight: Active; onDone: () => void }) {
 
 export default function FlightCompanion() {
   const [active, setActive] = useState<Active | null>(null);
+  // The fly-by layer covers the whole screen on top of other 3D scenes, so it
+  // renders at the light-scene floor and only while a plane is in flight.
+  const [dpr] = useState(() => dprRange(true)[0]);
   const lastY = useRef(0);
   const triggers = useRef<{ y: number; def: FlightDef }[]>([]);
   const seq = useRef(0);
@@ -269,10 +273,10 @@ export default function FlightCompanion() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[35]">
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[35]" style={{ visibility: active ? "visible" : "hidden" }}>
       <Canvas
-        frameloop={active ? "always" : "demand"}
-        dpr={[1, 1.75]}
+        frameloop={active ? "always" : "never"}
+        dpr={dpr}
         camera={{ fov: FOV, near: 0.5, far: 500, position: [0, 0, CAM_Z] }}
         gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}
         style={{ pointerEvents: "none" }}

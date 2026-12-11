@@ -210,7 +210,6 @@ export function DuskMenu() {
             gsap.from(panel.querySelectorAll("[data-reveal]"), {
               opacity: 0,
               y: 34,
-              filter: "blur(8px)",
               stagger: 0.07,
               duration: 1.2,
               ease: "expo.out",

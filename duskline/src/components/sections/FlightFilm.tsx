@@ -157,8 +157,8 @@ export function FlightFilm() {
         const len = c.end - c.start;
         const sel = `[data-ch="${i}"] [data-r]`;
         const scrim = `[data-ch="${i}"] [data-s]`;
-        const hidden = { opacity: 0, yPercent: 60, filter: "blur(10px)" };
-        const shown = { opacity: 1, yPercent: 0, filter: "blur(0px)" };
+        const hidden = { opacity: 0, yPercent: 60 };
+        const shown = { opacity: 1, yPercent: 0 };
         if (i === 0) {
           // The opening title plays in time as the section arrives.
           gsap.fromTo(sel, hidden, {
@@ -180,7 +180,7 @@ export function FlightFilm() {
         } else if (i < CHAPTERS.length - 1) {
           tl.to(
             sel,
-            { opacity: 0, yPercent: -40, filter: "blur(6px)", duration: len * 0.14, stagger: len * 0.012, ease: "power2.in", immediateRender: false },
+            { opacity: 0, yPercent: -40, duration: len * 0.14, stagger: len * 0.012, ease: "power2.in", immediateRender: false },
             c.end - len * 0.2
           );
           tl.to(scrim, { opacity: 0, duration: len * 0.16, immediateRender: false }, c.end - len * 0.2);

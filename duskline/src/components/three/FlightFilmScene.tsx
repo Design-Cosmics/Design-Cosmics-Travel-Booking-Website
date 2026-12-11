@@ -2,6 +2,7 @@
 
 import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useAdaptiveDpr } from "@/lib/quality";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { FilmSky } from "./film/Sky";
@@ -224,14 +225,16 @@ export default function FlightFilmScene({ active, lite, reduced }: { active: boo
   const dep = useMemo(() => departureLights(lite), [lite]);
   const destRunway = useMemo(() => destinationRunwayLights(lite), [lite]);
   const city = useMemo(() => cityLights(lite), [lite]);
+  const { dpr, monitor } = useAdaptiveDpr(true);
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
-      dpr={lite ? [1, 1.25] : [1, 1.75]}
+      dpr={dpr}
       camera={{ fov: 36, near: 0.3, far: 7000, position: [14, 1, 8] }}
       gl={{ antialias: !lite, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1 }}
       onCreated={({ gl }) => readPointLimit(gl)}
     >
+      {monitor}
       <fogExp2 attach="fog" args={["#6a5672", 0.002]} />
       <Director reduced={reduced} />
       <FilmSky />

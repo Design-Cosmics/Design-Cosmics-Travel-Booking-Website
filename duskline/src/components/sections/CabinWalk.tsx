@@ -226,9 +226,9 @@ export function CabinWalk() {
           <AnimatePresence mode="wait">
             <motion.div
               key={selected}
-              initial={reduced ? false : { opacity: 0, y: 18, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={reduced ? undefined : { opacity: 0, y: -10, filter: "blur(6px)" }}
+              initial={reduced ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -10 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="max-w-[560px]"
             >

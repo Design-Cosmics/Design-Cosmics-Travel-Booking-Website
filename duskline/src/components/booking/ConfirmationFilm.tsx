@@ -84,8 +84,8 @@ export function ConfirmationFilm() {
             </motion.p>
             <motion.h2
               className="mt-4 font-serif text-[clamp(56px,8vw,120px)] leading-[0.88] tracking-[-0.02em]"
-              initial={{ opacity: 0, y: 30, filter: "blur(12px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 1.2, ease }}
             >
               See you <span className="italic text-champagne">at dusk.</span>

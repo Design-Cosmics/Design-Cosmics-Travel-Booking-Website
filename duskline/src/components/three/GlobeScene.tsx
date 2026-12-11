@@ -1,6 +1,7 @@
 "use client";
 
 import * as THREE from "three";
+import { useAdaptiveDpr } from "@/lib/quality";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Billboard, Html, OrbitControls, useTexture } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
@@ -630,15 +631,17 @@ function World({ origin, selected, onSelect, reduced = false, mobile = false }: 
 
 export default function GlobeScene({ active, ...rest }: GlobeSceneProps) {
   const start = useMemo(() => latLonToVec3(26, 60, rest.mobile ? DIST.idleMobile : DIST.idle).toArray(), [rest.mobile]);
+  const { dpr, monitor } = useAdaptiveDpr();
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
-      dpr={[1, rest.mobile ? 1.5 : 1.75]}
+      dpr={dpr}
       flat
       camera={{ fov: 35, near: 0.1, far: 200, position: start }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ touchAction: rest.mobile ? "pan-y" : "none" }}
     >
+      {monitor}
       <World {...rest} />
     </Canvas>
   );

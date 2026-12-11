@@ -19,6 +19,14 @@ const NOISE = /* glsl */ `
     for (int i = 0; i < 6; i++){ v += a*noise(p); p = m*p; a *= 0.5; }
     return v;
   }
+  // Four octaves: enough for the broad coverage and warp fields, whose finer
+  // octaves are invisible after smoothing — and a third cheaper per call.
+  float fbm4(vec2 p){
+    float v = 0.0, a = 0.5;
+    mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+    for (int i = 0; i < 4; i++){ v += a*noise(p); p = m*p; a *= 0.5; }
+    return v;
+  }
 `;
 
 /** Dusk sky shared by the dome and the cloud fog so the horizon is seamless. */
@@ -129,32 +137,47 @@ function cloudFloorMaterial() {
       ${WORLEY}
       ${SKY}
       float coverage(vec2 w){
-        vec2 q = vec2(fbm(w * 0.018 + vec2(0.0, uTime * 0.002)), fbm(w * 0.018 + vec2(5.2, 1.3)));
-        return 0.6 + 0.4 * smoothstep(0.2, 0.52, fbm(w * 0.022 + q * 1.6));
+        vec2 q = vec2(fbm4(w * 0.018 + vec2(0.0, uTime * 0.002)), fbm4(w * 0.018 + vec2(5.2, 1.3)));
+        return 0.6 + 0.4 * smoothstep(0.2, 0.52, fbm4(w * 0.022 + q * 1.6));
       }
-      float heightAt(vec2 w){
-        float c = coverage(w);
-        vec2 warp = vec2(fbm(w * 0.05), fbm(w * 0.05 + 9.1)) * 6.0;
+      vec2 warpOf(vec2 w){ return vec2(fbm4(w * 0.05), fbm4(w * 0.05 + 9.1)) * 6.0; }
+      // Coverage and warp are broad (20–55 unit wavelengths), so one evaluation
+      // per pixel is shared by every height sample below, which sit < 3 units apart.
+      float heightAt(vec2 w, float c, vec2 warp){
         vec2 ww = w + warp;
         float h = puff(ww * 0.075) * 0.46 + puff(ww * 0.16 + 3.1) * 0.32 + puff(ww * 0.36 + 7.7) * 0.2;
         h -= (fbm(ww * 0.7) - 0.45) * 0.22;
+        return smoothstep(0.18, 0.95, c * (0.25 + h));
+      }
+      // Broad shape only (no fine puffs or erosion): for the parallax lift and
+      // the self-shadow probe, where fine detail is not visible.
+      float heightLo(vec2 w, float c, vec2 warp){
+        vec2 ww = w + warp;
+        float h = puff(ww * 0.075) * 0.46 + puff(ww * 0.16 + 3.1) * 0.32 + 0.1;
         return smoothstep(0.18, 0.95, c * (0.25 + h));
       }
       void main(){
         vec2 w = vWorld.xz + vec2(uTime * 0.55, 0.0);
         vec3 view = normalize(vWorld - cameraPosition);
         float dist = length(vWorld.xz - cameraPosition.xz);
+        float c = coverage(w);
+        vec2 warp = warpOf(w);
         // Cheap parallax: lift the sample toward the viewer by the dome height.
-        float h0 = heightAt(w);
+        float h0 = heightLo(w, c, warp);
         w -= view.xz / max(-view.y, 0.2) * h0 * 0.9;
-        float h = heightAt(w);
-        float e = 0.35 + dist * 0.004;
-        float hx = heightAt(w + vec2(e, 0.0));
-        float hz = heightAt(w + vec2(0.0, e));
-        vec3 n = normalize(vec3(-(hx - h) / e * 4.0, 1.0, -(hz - h) / e * 4.0));
+        float h = heightAt(w, c, warp);
+        // Surface gradient from screen-space derivatives of the one full sample
+        // (was two extra full height evaluations per pixel).
+        vec2 dwx = dFdx(w), dwy = dFdy(w);
+        float dhx = dFdx(h), dhy = dFdy(h);
+        float det = dwx.x * dwy.y - dwx.y * dwy.x;
+        vec2 grad = abs(det) > 1e-7 ? vec2(dhx * dwy.y - dhy * dwx.y, dhy * dwx.x - dhx * dwy.x) / det : vec2(0.0);
+        grad *= 1.0 - smoothstep(70.0, 200.0, dist);
+        grad = clamp(grad, -1.2, 1.2);
+        vec3 n = normalize(vec3(-grad.x * 4.0, 1.0, -grad.y * 4.0));
         vec3 L = normalize(vec3(uSun.x, 0.3, uSun.z));
         float diff = clamp(dot(n, L) * 0.75 + 0.3, 0.0, 1.0);
-        float shadow = clamp(1.0 - (heightAt(w + L.xz * 2.2) - h) * 3.2, 0.25, 1.0);
+        float shadow = clamp(1.0 - (heightLo(w + L.xz * 2.2, c, warp) - h) * 3.2, 0.25, 1.0);
         float rim = pow(1.0 - clamp(dot(n, -view), 0.0, 1.0), 3.0) * clamp(dot(view.xz, normalize(uSun.xz)) * 0.5 + 0.5, 0.0, 1.0);
 
         vec3 valley = vec3(0.10, 0.09, 0.20);

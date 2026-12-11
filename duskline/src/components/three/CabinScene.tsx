@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
+import { gpuTier, useAdaptiveDpr } from "@/lib/quality";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
@@ -36,11 +37,12 @@ export default function CabinScene(props: CabinSceneProps) {
   // <HotspotTracker>. (drei's <Html> creates a React root per label, and
   // tearing those down mid-render crashed the scene when switching cabins.)
   const slots = useRef<(HTMLDivElement | null)[]>([]);
+  const { dpr, monitor } = useAdaptiveDpr(true);
   return (
     <div className="relative h-full w-full">
       <Canvas
         frameloop={active ? "always" : "never"}
-        dpr={mobile ? [1, 1.25] : [1, 1.75]}
+        dpr={dpr}
         gl={{ antialias: !mobile, powerPreference: "high-performance" }}
         camera={{ fov: mobile ? 72 : 58, near: 0.05, far: 120, position: [-1, 1.6, 1.4] }}
         onCreated={({ gl }) => {
@@ -48,6 +50,7 @@ export default function CabinScene(props: CabinSceneProps) {
           gl.toneMappingExposure = 1.15;
         }}
       >
+        {monitor}
         <color attach="background" args={["#0b0a12"]} />
         <SceneBody {...props} def={def} doorClosed={doorClosed} />
         <HotspotTracker items={def.hotspots} slots={slots} />
@@ -67,7 +70,8 @@ function SceneBody({
   def,
   doorClosed,
 }: CabinSceneProps & { def: CabinDef; doorClosed: boolean }) {
-  const mats = useMemo(() => createCabinMaterials(), []);
+  const [lite] = useState(() => gpuTier() === "low");
+  const mats = useMemo(() => createCabinMaterials(lite), [lite]);
   useEffect(() => () => mats.dispose(), [mats]);
   const isObs = cabin === "observatory";
 
@@ -83,7 +87,7 @@ function SceneBody({
         <Lightformer form="rect" intensity={0.8} color="#f4efe8" position={[0, 1.5, -8]} scale={[4, 2, 1]} />
       </Environment>
 
-      <Interior key={cabin} id={cabin} def={def} mats={mats} mobile={mobile} doorClosed={doorClosed} />
+      <Interior key={cabin} id={cabin} def={def} mats={mats} mobile={mobile} lite={lite} doorClosed={doorClosed} />
       <Rig def={def} cabin={cabin} progress={progress} nudge={nudge} look={look} reduced={reduced} />
     </>
   );

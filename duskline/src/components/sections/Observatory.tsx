@@ -119,7 +119,7 @@ export function Observatory() {
       });
       tl.fromTo("[data-stairs]", { scale: 1.05 }, { scale: 1.45, duration: 0.6, ease: "power1.in" }, 0)
         .fromTo("[data-obs-title]", { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.06)
-        .to("[data-obs-title]", { opacity: 0, y: -40, filter: "blur(10px)", duration: 0.12 }, 0.42)
+        .to("[data-obs-title]", { opacity: 0, y: -40, duration: 0.12 }, 0.42)
         .fromTo("[data-corridor]", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1.05, duration: 0.3 }, 0.45)
         .to("[data-corridor]", { scale: 1.35, duration: 0.3 }, 0.75)
         .fromTo("[data-corridor-copy]", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.1 }, 0.62)
@@ -274,9 +274,9 @@ export function Observatory() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={tab}
-                initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               >
                 <h3 className="mt-8 font-serif text-[clamp(38px,4.2vw,66px)] leading-[0.95]">{current.title}</h3>

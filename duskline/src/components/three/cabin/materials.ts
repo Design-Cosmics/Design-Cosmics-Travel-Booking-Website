@@ -171,7 +171,19 @@ function screenArt() {
 
 export type CabinMaterials = ReturnType<typeof createCabinMaterials>;
 
-export function createCabinMaterials() {
+/**
+ * On integrated GPUs, clear-coat and sheen double the per-pixel cost of every
+ * seat. The lite path keeps colour, maps and roughness (what reads on screen)
+ * and drops those extra lobes.
+ */
+function phys(params: THREE.MeshPhysicalMaterialParameters, lite: boolean): THREE.MeshStandardMaterial {
+  if (!lite || params.transmission) return new THREE.MeshPhysicalMaterial(params);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { clearcoat, clearcoatRoughness, sheen, sheenColor, sheenRoughness, ior, specularIntensity, specularColor, ...rest } = params;
+  return new THREE.MeshStandardMaterial(rest as THREE.MeshStandardMaterialParameters);
+}
+
+export function createCabinMaterials(lite = false) {
   const herring = herringbone(2);
   const wood = walnut(1);
   const leatherBump = grain(9, 3);
@@ -180,23 +192,23 @@ export function createCabinMaterials() {
   const screen = screenArt();
 
   const m = {
-    fabric: new THREE.MeshPhysicalMaterial({
+    fabric: phys({
       color: "#c9d2ee",
       map: herring,
       roughness: 0.92,
       sheen: 1,
       sheenColor: new THREE.Color("#5d6ea8"),
       sheenRoughness: 0.55,
-    }),
-    fabricPlain: new THREE.MeshPhysicalMaterial({
+    }, lite),
+    fabricPlain: phys({
       color: "#25335a",
       roughness: 0.9,
       sheen: 0.8,
       sheenColor: new THREE.Color("#6a78ad"),
       sheenRoughness: 0.6,
-    }),
-    shell: new THREE.MeshPhysicalMaterial({ color: "#1a2038", roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
-    leather: new THREE.MeshPhysicalMaterial({
+    }, lite),
+    shell: phys({ color: "#1a2038", roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25 }, lite),
+    leather: phys({
       color: "#8f4c26",
       roughness: 0.48,
       bumpMap: leatherBump,
@@ -205,22 +217,22 @@ export function createCabinMaterials() {
       clearcoatRoughness: 0.35,
       sheen: 0.4,
       sheenColor: new THREE.Color("#e3a878"),
-    }),
-    ivoryLeather: new THREE.MeshPhysicalMaterial({
+    }, lite),
+    ivoryLeather: phys({
       color: "#efe4d2",
       roughness: 0.55,
       bumpMap: leatherBump,
       bumpScale: 0.35,
       sheen: 0.3,
       sheenColor: new THREE.Color("#fff3e2"),
-    }),
-    walnut: new THREE.MeshPhysicalMaterial({ color: "#ffffff", map: wood, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.12 }),
-    brass: new THREE.MeshPhysicalMaterial({
+    }, lite),
+    walnut: phys({ color: "#ffffff", map: wood, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.12 }, lite),
+    brass: phys({
       color: "#d0a868",
       metalness: 1,
       roughness: 0.3,
       anisotropy: 0.7,
-    }),
+    }, lite),
     ivory: new THREE.MeshStandardMaterial({ color: "#ece3d6", roughness: 0.62 }),
     ivoryMatte: new THREE.MeshStandardMaterial({ color: "#e6dccd", roughness: 0.85 }),
     carpet: new THREE.MeshStandardMaterial({ map: carpetMap, roughness: 1 }),
@@ -243,15 +255,15 @@ export function createCabinMaterials() {
     }),
     blind: new THREE.MeshStandardMaterial({ color: "#e9dfcf", roughness: 0.8, side: THREE.DoubleSide }),
     dark: new THREE.MeshStandardMaterial({ color: "#11131c", roughness: 0.6, metalness: 0.3 }),
-    linen: new THREE.MeshPhysicalMaterial({ color: "#f2ece2", roughness: 0.95, sheen: 0.6, sheenColor: new THREE.Color("#ffffff") }),
-    velvet: new THREE.MeshPhysicalMaterial({
+    linen: phys({ color: "#f2ece2", roughness: 0.95, sheen: 0.6, sheenColor: new THREE.Color("#ffffff") }, lite),
+    velvet: phys({
       color: "#3a2f55",
       roughness: 0.95,
       sheen: 1,
       sheenColor: new THREE.Color("#b39ad1"),
       sheenRoughness: 0.4,
-    }),
-    glass: new THREE.MeshPhysicalMaterial({
+    }, lite),
+    glass: phys({
       color: "#9fb0d8",
       roughness: 0.04,
       metalness: 0,
@@ -259,7 +271,7 @@ export function createCabinMaterials() {
       opacity: 0.12,
       depthWrite: false,
       side: THREE.DoubleSide,
-    }),
+    }, lite),
   };
   const textures = [herring, wood, leatherBump, carpetMap, screen];
   return {

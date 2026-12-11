@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { useAdaptiveDpr } from "@/lib/quality";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { mulberry32 } from "@/mock/seats";
@@ -710,13 +711,15 @@ export default function StarfieldScene({
   reducedMotion = false,
   lite = false,
 }: { active: boolean } & Partial<Props>) {
+  const { dpr, monitor } = useAdaptiveDpr(true);
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
-      dpr={lite ? [1, 1.25] : [1, 1.75]}
+      dpr={dpr}
       camera={{ fov: lite ? 72 : 58, near: 0.05, far: 200, position: [0, 1.25, 3.4] }}
       gl={{ antialias: !lite, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping }}
     >
+      {monitor}
       <color attach="background" args={["#030510"]} />
       <Director mood={mood} dimmer={dimmer} focus={focus} reducedMotion={reducedMotion} lite={lite} />
     </Canvas>

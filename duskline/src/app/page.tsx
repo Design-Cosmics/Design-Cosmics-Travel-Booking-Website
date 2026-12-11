@@ -1,5 +1,6 @@
 import { BookingProvider } from "@/store/booking";
 import { Header } from "@/components/chrome/Header";
+import { SmoothScroll } from "@/components/chrome/SmoothScroll";
 import { Preloader } from "@/components/chrome/Preloader";
 import { FlightLayer } from "@/components/chrome/FlightLayer";
 import { StepIndicator } from "@/components/chrome/StepIndicator";
@@ -42,6 +43,7 @@ export default function Home() {
       <FlightLayer />
       <StepIndicator />
       <Preloader />
+      <SmoothScroll />
     </BookingProvider>
   );
 }

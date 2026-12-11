@@ -83,7 +83,7 @@ function EconomyChapter() {
       tl.fromTo("[data-bar-top]", { yPercent: 0 }, { yPercent: -100, duration: 0.3, ease: "power2.inOut" }, 0)
         .fromTo("[data-bar-bot]", { yPercent: 0 }, { yPercent: 100, duration: 0.3, ease: "power2.inOut" }, 0)
         .fromTo("[data-img]", { scale: 1.32 }, { scale: 1.04, duration: 1 }, 0)
-        .fromTo("[data-title]", { scale: 1.25, opacity: 0, filter: "blur(14px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 0.12)
+        .fromTo("[data-title]", { scale: 1.25, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.12)
         .fromTo("[data-copy]", { opacity: 0, y: 26 }, { opacity: 1, y: 0, stagger: 0.03, duration: 0.18 }, 0.3)
         .fromTo("[data-inset]", { opacity: 0, y: 80, rotate: 3 }, { opacity: 1, y: 0, rotate: 0, duration: 0.3, ease: "power2.out" }, 0.38)
         .to("[data-title]", { yPercent: -18, duration: 0.4 }, 0.6)
